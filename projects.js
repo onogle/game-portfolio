@@ -45,12 +45,6 @@ window.PORTFOLIO_PROJECTS = [
     tags: ['自然动画','触摸交互','情绪体验'], note: '网页试玩 · 原生未发布', light: true
   },
   {
-    id: 'outfit', title: '奶蛙今日穿搭', type: '娱乐 · 随机搭配', theme: '#6d8264',
-    label: '穿搭模拟', imgs: ['outfit-start.png'],
-    description: '为奶蛙随机组合多种服饰单品，发现不同风格的穿搭搭配。',
-    tags: ['随机组合','角色美术','趣味结果'], note: '网页试玩 · 原生未发布', light: true
-  },
-  {
     id: 'frog-cards', title: '奶蛙奇遇卡', type: '收藏 · 抽卡模拟', theme: '#233c32',
     label: '收藏抽卡', imgs: ['frog-cards-start.png'],
     description: '开启主题卡包，翻开不同稀有度的卡牌，体验抽卡与收藏。',
