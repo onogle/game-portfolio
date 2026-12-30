@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><link rel="icon" href="data:,"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="light"><title>一页慢读 · 电子书翻页体验</title>
+<style>
+*{box-sizing:border-box}html{height:100%;background:#36271f}body{margin:0;color:#f5e9cf;font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;min-height:100%;background:radial-gradient(ellipse at 50% 40%,#9c744b30,transparent 66%),repeating-linear-gradient(0deg,#2f221b12 0px,#b4906022 1px,transparent 3px,transparent 17px),repeating-linear-gradient(0deg,#785737 0px,#69492f 63px,#4f3426 64px,#6f5035 66px,#805c3b 139px);display:flex;justify-content:center}
+.reader{width:min(100%,1100px);height:100dvh;min-height:360px;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 15px max(14px,env(safe-area-inset-bottom));}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 auto 6px;width:100%;max-width:850px;min-height:44px}.brand{display:flex;align-items:center;gap:8px}.mark{width:31px;height:34px;border:1px solid #c6ae82;border-radius:3px;position:relative;background:#51392b;box-shadow:2px 3px 0 #21171060}.mark:after{content:"";position:absolute;inset:7px 6px 6px 12px;border-left:1px solid #d7bb80;border-top:1px solid #d7bb80}.brand strong{display:block;font-family:Georgia,"Songti SC","SimSun",serif;font-size:19px;letter-spacing:1px}.brand small{font-size:10px;color:#ebd4ac}.label{font-size:11px;border:1px solid #c6a98580;border-radius:99px;padding:6px 11px;background:#291b1438;color:#f1dbb2;white-space:nowrap}
+.stage{min-height:0;flex:1;display:grid;place-items:center;position:relative;overflow:hidden;}
+canvas{display:block;max-width:100%;max-height:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;border-radius:3px;outline:none}
+canvas:active{cursor:grabbing}
+canvas:focus-visible{outline:2px solid #f3d492;outline-offset:-5px}
+.toolbar{width:100%;max-width:720px;margin:6px auto 0;display:flex;gap:10px;align-items:center;justify-content:center;min-height:50px}
+button{font:inherit;font-size:13px;color:#fff0d0;border:1px solid #cfaf7466;border-radius:12px;background:#39281fd9;min-width:80px;min-height:44px;padding:8px 13px;box-shadow:0 3px 0 #20150f50;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+button:focus-visible{outline:2px solid #f9ce79;outline-offset:2px}button:disabled{opacity:.35;cursor:default}button:not(:disabled):active{transform:translateY(2px);box-shadow:none}.position{display:grid;gap:5px;min-width:90px;max-width:236px;width:32%;text-align:center;font-size:12px;white-space:nowrap;letter-spacing:.4px}.track{height:3px;border-radius:5px;background:#21171088;overflow:hidden}.bar{height:100%;width:0;background:#e9bd6d;transition:width .18s ease;display:block}
+.hint{text-align:center;font-size:12px;color:#e9d5b6;margin:4px 0 0;min-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(max-width:350px){.reader{padding-left:7px;padding-right:7px}.toolbar{gap:7px}button{min-width:70px;font-size:12px;padding:8px 9px}.position{min-width:78px}.label{font-size:10px}.brand strong{font-size:18px}.hint{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style></head>
+<body>
+<main class="reader" aria-label="电子书阅读器">
+<header><div class="brand"><i class="mark" aria-hidden="true"></i><div><strong>一页慢读</strong><small>留一点时间给自己</small></div></div><span class="label">原创内容 · 翻页样例</span></header>
+<section class="stage" id="stage" aria-label="电子书画面"><canvas id="book" tabindex="0" role="img" aria-label="可翻阅的纸质书样式，按左右方向键翻页"></canvas></section>
+<nav class="toolbar" aria-label="翻页"><button id="prev" aria-label="上一页">‹ 上一页</button><div class="position"><span id="count" aria-live="polite">第 1 / 12 页</span><div class="track"><span class="bar" id="progress"></span></div></div><button id="next" aria-label="下一页">下一页 ›</button></nav>
+<p class="hint" id="hint">从纸角拖动 · 松手翻页 · 轻点左右也可以</p>
+<article id="accessible" class="sr" aria-live="polite"></article>
+</main>
+<script>
+(()=>{
+'use strict';
+const CONTENT=[
+{title:'把日子翻慢一点',k:'一本关于慢阅读的小册',body:['有些时候，最好的安排不是多做一件事，而是给当下留一页纸。','把这一页翻开，慢慢读。'],type:'cover'},
+{title:'01 / 留白',k:'不必把时间填满',body:['一天不只有任务和提醒。你也可以留出十分钟，看看窗外的光，听听自己呼吸的节奏。','留白不是浪费。它是让想法有地方落下、让感受被自己听见。','从今天开始，给一件普通的小事一点不赶时间的耐心。']},
+{title:'02 / 看见',k:'重新感受身边的日常',body:['路边的叶子，热茶上的水汽，衣角擦过风的声音。许多事并没有变，只是我们走得太快。','看见并不需要昂贵的器材。当你愿意停下一瞬，熟悉的地方也会有新的细节。','选择一个今天注意到的事物，用一句话写下来。']},
+{title:'03 / 小步',k:'把一个大愿望拆成今天',body:['期待改变很容易，坚持改变却需要合适的节奏。大目标不必一口气完成。','把它拆成十五分钟能开始的一件事，然后做好这一小步。下一步到来时，你会更从容。','小步前行，也是真实的进展。']},
+{title:'04 / 专注',k:'同一时刻，只做一件事',body:['我们常常一边做事，一边想着下一件事。注意力于是被分成很多薄片。','试试先让屏幕安静一会儿。完整读一段，完整写一句，完整喝完一杯茶。','不是每一秒都要有效率，但每一刻都可以有它的质感。']},
+{title:'05 / 耐心',k:'允许事物按自己的速度生长',body:['一棵树不会因为我们焦急而立即长高。很多真正值得拥有的能力，也需要等待与重复。','先把今天要做的事情做好，再让时间发挥作用。','当进展暂时不明显时，记得你依然在积累。']},
+{title:'06 / 记录',k:'把努力留在纸上',body:['写下今天完成的一件事，不必宏大。一次独立解决的问题，一段认真听完的话，都值得记住。','记录让模糊的日子慢慢有了轮廓，也让自己看到实际发生的变化。','真正的成长不只在想象中，它也在这些小小的证据里。']},
+{title:'07 / 休息',k:'给精力留一个回来的入口',body:['疲惫的时候，暂停并不意味着放弃。身体和思绪也需要像书页一样轻轻合上。','休息是为了让下一次开始更有力量，而不是为了证明自己可以永远运转。','今天如果累了，就认真休息一会儿。']},
+{title:'08 / 好奇',k:'让新的问题打开新的路',body:['有趣的想法常常来自一句简单的“为什么”。不妨先去理解，而不是急着判断。','看一本不熟悉的书，尝试一个陌生的小项目，向一个人认真请教。','好奇会把熟悉的世界重新打开。']},
+{title:'09 / 选择',k:'把力气花在值得的地方',body:['有限的时间里，选择也意味着放下一些可能性。选择并不总能完美，但可以足够清楚。','问问自己：此刻真正重要的是什么？做这件事，会带我走向想去的地方吗？','把决定交给清醒的自己，把剩余的时间还给生活。']},
+{title:'10 / 坚持',k:'允许自己一点一点变好',body:['有些事情需要尝试很多次，才会找到自己的节奏。一次不理想，不代表之前的努力没有意义。','把失败看作信息，把进步看作积累，把明天看作新的机会。','不要急着证明自己。继续往前走就好。']},
+{title:'合上书，再开始',k:'给今天的自己',body:['愿你在忙碌中仍然有自在的片刻，在漫长的路上仍然记得自己想去哪里。','慢一点，并不是走得更远的反面。','这一页读完了。下一页，就交给真实的生活。'],type:'end'}
+];
+const canvas=document.getElementById('book'),ctx=canvas.getContext('2d',{alpha:true}),stage=document.getElementById('stage');
+const prev=document.getElementById('prev'),next=document.getElementById('next'),count=document.getElementById('count'),progress=document.getElementById('progress'),hint=document.getElementById('hint'),accessible=document.getElementById('accessible');
+const PW=360,PH=540,N=CONTENT.length;
+let idx=0,spread=false,W=0,H=0,X=0,Y=0,BW=0,scale=1,renderDpr=1,gesture=null,turn=null,raf=0,animating=false;
+const cache=new Map(),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n));
+const ease=t=>t*t*(3-2*t);
+const serif='"Songti SC","Noto Serif CJK SC","SimSun", "Microsoft YaHei", serif';
+const sans='"Microsoft YaHei","PingFang SC",sans-serif';
+function ctext(c,t,x,y,px,weight='400',color='#544032',font=serif){c.font=weight+' '+px+'px '+font;c.fillStyle=color;c.fillText(t,x,y)}
+function wrap(c,str,max){let out=[],line='';for(const ch of str){if(line&&c.measureText(line+ch).width>max){out.push(line);line=ch}else line+=ch}if(line)out.push(line);return out}
+function texture(i){
+ if(cache.has(i))return cache.get(i);
+ const b=document.createElement('canvas');b.width=PW*2;b.height=PH*2;const c=b.getContext('2d');c.scale(2,2);const bg=c.createLinearGradient(0,0,PW,PH);bg.addColorStop(0,'#fff8e6');bg.addColorStop(.52,'#f8eeD5');bg.addColorStop(1,'#eee0be');c.fillStyle=bg;c.fillRect(0,0,PW,PH);
+ let seed=(i+5)*12345;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+ for(let k=0;k<1000;k++){let x=rand()*PW,y=rand()*PH,a=.018+rand()*.035;c.fillStyle='rgba(102,76,40,'+a+')';c.fillRect(x,y,.8+rand()*2,.35+rand()*.5)}
+ const line=(x1,y1,x2,y2,a=.6)=>{c.strokeStyle='rgba(146,111,62,'+a+')';c.lineWidth=.8;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()};
+ if(i<0||i>=N){line(33,35,327,35,.28);line(33,PH-35,327,PH-35,.28);cache.set(i,b);return b}
+ const d=CONTENT[i];
+ ctext(c,'一页慢读  /  原创样例',32,34,9,'500','#876d4e',sans);line(32,45,328,45);
+ if(d.type==='cover'){
+  ctext(c,'慢',34,143,88,'600','#925f3e');
+  // A miniature branch drawn from geometry, not borrowed artwork.
+  c.save();c.translate(237,108);c.strokeStyle='#9e8058';c.lineWidth=1.2;c.beginPath();c.moveTo(0,61);c.quadraticCurveTo(-15,18,24,-16);c.stroke();for(let k=0;k<7;k++){c.save();c.translate(-3+k*3,49-k*9);c.rotate((k%2?-.7:.9));c.fillStyle=k%2?'#a59070':'#b8a583';c.beginPath();c.ellipse(8,0,12,4,0,0,Math.PI*2);c.fill();c.restore()}c.restore();
+  ctext(c,d.title,33,199,27,'700','#422f24');ctext(c,d.k,34,229,13,'500','#8e6647',sans);line(34,246,122,246,.8);
+  c.font='400 16px '+serif; c.fillStyle='#685440';let y=290;for(const para of d.body){for(const l of wrap(c,para,290)){c.fillText(l,34,y);y+=26}y+=15}
+  ctext(c,'READ SLOWLY   ·   01',34,466,10,'500','#846a4e',sans);
+ }else{
+  ctext(c,d.title,32,91,26,'700','#4b3526');ctext(c,d.k,33,121,13,'500','#9a704d',sans);line(32,138,111,138,.8);
+  c.font='400 16px '+serif;c.fillStyle='#544032';let y=178;
+  for(const para of d.body){for(const l of wrap(c,para,296)){c.fillText(l,32,y);y+=27}y+=19}
+  c.fillStyle='#d0aa6c';c.beginPath();c.arc(180,465,2.4,0,Math.PI*2);c.fill();line(155,465,172,465,.4);line(188,465,205,465,.4);
+ }
+ line(32,PH-35,328,PH-35,.6);ctext(c,('0'+(i+1)).slice(-2),32,PH-20,10,'500','#8a6f4c',sans);c.textAlign='right';ctext(c,'慢读小册',328,PH-20,9,'400','#8a6f4c',sans);c.textAlign='left';cache.set(i,b);return b;
+}
+function sync(){
+ const p=idx+1,e=spread?Math.min(idx+2,N):p;
+ count.textContent=(spread&&e>p?'第 '+p+'–'+e+' / ':'第 '+p+' / ')+N+' 页';
+ progress.style.width=(e/N*100)+'%';
+ prev.disabled=idx===0||animating;next.disabled=idx+(spread?2:1)>=N||animating;
+ accessible.textContent=CONTENT[idx].title+'。'+CONTENT[idx].body.join('。')+(spread&&CONTENT[idx+1]?'。'+CONTENT[idx+1].title+'。'+CONTENT[idx+1].body.join('。'):'');
+ hint.textContent=idx===0?'从纸角拖动 · 松手翻页 · 轻点左右也可以':idx+(spread?2:1)>=N?'已经读到末页 · 可以往回翻':'向左翻下一页 · 向右翻上一页';
+}
+function resize(){
+ const r=stage.getBoundingClientRect();if(!r.width||!r.height)return;
+ spread=r.width>=665 && innerWidth>=700;
+ W=r.width;H=r.height;renderDpr=Math.min(devicePixelRatio||1,2);
+ canvas.width=Math.round(W*renderDpr);canvas.height=Math.round(H*renderDpr);canvas.style.width=W+'px';canvas.style.height=H+'px';
+ const step=spread?2:1;if(spread)idx=Math.floor(idx/2)*2;idx=Math.max(0,Math.min(idx,N-step));
+ scale=Math.min((W-16)/(PW*step),(H-14)/PH);
+ BW=PW*scale;X=(W-BW*step)/2;Y=(H-PH*scale)/2;
+ if(turn){turn=null;animating=false;cancelAnimationFrame(raf)}gesture=null;draw();sync();
+}
+function drawPage(i,x,y){ctx.drawImage(texture(i),x,y,BW,PH*scale)}
+function shade(x,y,w,h,stops){const g=ctx.createLinearGradient(x,y,x+w,y);for(const [a,c] of stops)g.addColorStop(a,c);ctx.fillStyle=g;ctx.fillRect(x,y,w,h)}
+function bookBase(){
+ const tw=BW*(spread?2:1),h=PH*scale;
+ ctx.save();ctx.shadowColor='rgba(13,7,4,.65)';ctx.shadowBlur=Math.max(11,20*scale);ctx.shadowOffsetY=7*scale;ctx.fillStyle='#5a3e2d';ctx.fillRect(X-4,Y-2,tw+8,h+8);ctx.restore();
+ ctx.fillStyle='#6b4a32';ctx.fillRect(X-3,Y-1,tw+6,h+6);ctx.fillStyle='#a78c62';ctx.fillRect(X-1,Y+h,tw+2,5);for(let k=1;k<5;k++){ctx.fillStyle=k%2?'#d6ba87':'#b99d6e';ctx.fillRect(X,Y+h+k,tw,1)}
+ drawPage(idx,X,Y);if(spread){drawPage(idx+1,X+BW,Y);shade(X+BW-14*scale,Y,28*scale,h,[[0,'#6c503800'],[.47,'#6c50384b'],[.5,'#472e2460'],[.56,'#b3904f33'],[1,'#6c503800']])}
+ shade(X,Y,5*scale,h,[[0,'#8c6c412f'],[1,'#8c6c4100']]);shade(X+tw-5*scale,Y,5*scale,h,[[0,'#8c6c4100'],[1,'#8c6c412e']]);
+}
+function curled(t,dir,row){
+ const h=PH*scale,p=clamp(t),turnX=spread?(dir>0?X+BW:X):X,source=dir>0?idx+(spread?1:0):idx,nextIndex=idx+dir*(spread?2:1);
+ const under=spread?(dir>0?nextIndex+1:nextIndex):nextIndex;
+ // The new page lies below the current sheet.
+ drawPage(under,turnX,Y);
+ const front=texture(source),back=texture(spread?(dir>0?nextIndex:nextIndex+1):under);
+ // Bend diagonal from grabbed corner; fold moves towards the book spine.
+ const bend=(p<.5?p*2:(1-p)*2),slope=(row-.5)*.81*bend;
+ const strips=Math.max(32,Math.ceil(h/3)),dh=h/strips;
+ ctx.save();if(!spread){ctx.beginPath();ctx.rect(turnX-1,Y-2,BW+2,h+4);ctx.clip()}
+ for(let j=0;j<strips;j++){
+  let v=(j+.5)/strips,yy=Math.round((Y+j*dh)*renderDpr)/renderDpr,band=Math.round((Y+(j+1)*dh)*renderDpr)/renderDpr-yy;
+  let f=clamp(1-p+slope*(p<.1?.4:1)*(v-.5),0,1);
+  // Same algorithm mirrored for left-page/backward flips.
+  let base=dir>0?turnX:turnX+BW,sgn=dir>0?1:-1;
+  const frontWidth=f*BW;if(frontWidth>.1){
+   const sx=dir>0?0:(1-f)*front.width,dx=dir>0?turnX:turnX+BW-frontWidth;
+   ctx.drawImage(front,sx,j/strips*front.height,front.width*f,front.height/strips,dx,yy,frontWidth,band);
+  }
+  const edge=base+sgn*f*BW,folded=(1-f)*BW,projection=folded*(spread?(.31+.69*p):(.28+.25*Math.sin(Math.PI*p)));
+  const left=dir>0?edge-projection:edge;
+  if(folded>1){
+   let sh=10*scale+24*scale*Math.sin(Math.PI*p);
+   shade(dir>0?edge-sh:edge,yy,sh,band,dir>0?[[0,'#4b302400'],[1,'rgba(62,40,23,.34)']]:[[0,'rgba(62,40,23,.34)'],[1,'#4b302400']]);
+   // The moving sheet's backside is sampled into curved strips; its width
+   // eases from zero to full width on desktop and collapses at the end on mobile.
+   let foldW=projection;if(!spread)foldW*=Math.max(.02,Math.sin(Math.PI*p));
+   let dx=dir>0?edge-foldW:edge;
+   if(foldW>.3){
+    if(spread){
+      const fraction=folded/BW,srcX=dir>0?0:(1-fraction)*back.width;
+      ctx.drawImage(back,srcX,j/strips*back.height,back.width*fraction,back.height/strips,dx,yy,foldW,band);
+    }else {
+      ctx.fillStyle='#f6e6c3';ctx.fillRect(dx,yy,foldW,band);
+      // Fine paper fiber follows the rolled edge (no duplicate text).
+      if(j%4===0){ctx.fillStyle='#cfb89033';ctx.fillRect(dx+foldW*.14,yy,foldW*.72,.45)}
+    }
+    const grad=ctx.createLinearGradient(dx,yy,dx+foldW,yy);
+    const stops=dir>0?[[0,'rgba(97,68,35,.31)'],[.14,'rgba(255,255,246,.42)'],[.48,'rgba(255,251,234,.17)'],[.78,'rgba(121,88,51,.13)'],[1,'rgba(83,52,25,.32)']]:[[0,'rgba(83,52,25,.32)'],[.22,'rgba(121,88,51,.13)'],[.52,'rgba(255,251,234,.17)'],[.86,'rgba(255,255,246,.42)'],[1,'rgba(97,68,35,.31)']];
+    for(const [a,c] of stops)grad.addColorStop(a,c);ctx.fillStyle=grad;ctx.fillRect(dx,yy,foldW,band);
+    ctx.fillStyle='#fff9dfbb';ctx.fillRect(dir>0?dx:dx+foldW-1,yy,Math.max(.6,scale),band);
+   }
+  }
+ }
+ ctx.restore();
+}
+function draw(){if(!scale||!W)return;ctx.setTransform(renderDpr,0,0,renderDpr,0,0);ctx.clearRect(0,0,W,H);bookBase();if(turn&&turn.p>0&&!reduced.matches)curled(turn.p,turn.dir,turn.corner)}
+function can(dir){return dir>0?idx+(spread?2:1)<N:idx>0}
+function settle(dir,to,from=0,corner=.85){
+ if(!can(dir)){turn=null;draw();return}
+ if(reduced.matches){if(to)idx+=dir*(spread?2:1);turn=null;animating=false;sync();draw();return}
+ turn={dir,p:from,corner};animating=true;sync();
+ const ms=Math.max(140,(to?490:290)*Math.abs(to-from)),start=performance.now();
+ const frame=now=>{let t=clamp((now-start)/ms);turn.p=from+(to-from)*ease(t);draw();if(t<1)raf=requestAnimationFrame(frame);else{if(to)idx+=dir*(spread?2:1);turn=null;animating=false;draw();sync()}};
+ raf=requestAnimationFrame(frame);
+}
+function arrow(dir){if(!animating&&!gesture&&can(dir))settle(dir,1,0,.82)}
+prev.addEventListener('click',()=>arrow(-1));next.addEventListener('click',()=>arrow(1));
+function point(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+canvas.addEventListener('pointerdown',e=>{
+ if(animating||gesture||!e.isPrimary||e.button>0)return;const p=point(e),total=BW*(spread?2:1);
+ if(p.x<X-8||p.x>X+total+8||p.y<Y-10||p.y>Y+PH*scale+10)return;
+ gesture={id:e.pointerId,x:p.x,y:p.y,t:performance.now(),dir:0,drag:false,p:0,corner:clamp((p.y-Y)/(PH*scale))};canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove',e=>{
+ const g=gesture;if(!g||g.id!==e.pointerId||animating)return;let p=point(e),dx=p.x-g.x,dy=p.y-g.y;
+ if(!g.drag){if(Math.abs(dy)>Math.abs(dx)*1.6&&Math.abs(dy)>12){gesture=null;if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);return}if(Math.abs(dx)<7)return;g.dir=dx<0?1:-1;if(!can(g.dir))return;g.drag=true}
+ const movement=-dx*g.dir;
+ g.p=clamp(movement/(BW*.92));g.corner=clamp((p.y-Y)/(PH*scale));turn={dir:g.dir,p:g.p,corner:g.corner};draw();
+});
+function finish(e,cancel=false){
+ const g=gesture;if(!g||g.id!==e.pointerId)return;gesture=null;
+ if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);
+ const p=point(e),dx=p.x-g.x,dy=p.y-g.y;
+ if(cancel){if(g.drag)settle(g.dir,0,g.p,g.corner);else{turn=null;draw()}return}
+ if(g.drag){let speed=Math.abs(dx)/Math.max(1,performance.now()-g.t);let ok=g.p>.36||(g.p>.16&&speed>.42);settle(g.dir,ok?1:0,g.p,g.corner)}
+ else if(Math.abs(dx)<9&&Math.abs(dy)<12){let dir=p.x<X+BW*(spread?1:.5)?-1:1;if(can(dir))settle(dir,1,0,g.corner)}
+}
+canvas.addEventListener('pointerup',e=>finish(e));canvas.addEventListener('pointercancel',e=>finish(e,true));
+canvas.addEventListener('lostpointercapture',e=>{if(gesture&&gesture.id===e.pointerId)finish(e,true)});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();arrow(e.key==='ArrowRight'?1:-1)}});
+reduced.addEventListener?.('change',()=>{if(animating){cancelAnimationFrame(raf);animating=false;turn=null;sync();draw()}});
+new ResizeObserver(resize).observe(stage);resize();
+})();
+</script></body></html>

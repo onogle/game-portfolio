@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>把它捏出来｜网页试玩</title><style>.sculpt-page{width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;background:#deceb9;color:#4c3d31;box-sizing:border-box}
+.sculpt-content{width:100%;flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;box-sizing:border-box;background:linear-gradient(155deg,#deceb9 0%,#f1e6d7 38%,#ded0bb 100%)}
+.sculpt-board{width:100%;position:relative;display:flex;align-items:center;justify-content:center;flex:1 1 0;min-height:0;overflow:hidden}
+.sculpt-canvas{display:block;width:100%;height:100%;position:absolute;top:0;left:0}
+.sculpt-controls{width:100%;display:flex;flex-direction:column;flex-shrink:0;box-sizing:border-box}
+.sculpt-status{width:100%;display:flex;flex-direction:row;justify-content:space-between;align-items:baseline;color:#4b3c30}
+.sculpt-label{font-weight:600;line-height:22px}
+.sculpt-pct{font-weight:800;line-height:26px;color:#3f3229;letter-spacing:-.5px}
+.sculpt-track{height:7px;width:100%;background:#bdab94;border-radius:6px;margin:6px 0 9px;overflow:hidden}
+.sculpt-fill{height:7px;background:#778d6b;border-radius:6px}
+.sculpt-caption{width:100%;display:flex;flex-direction:row;justify-content:space-between;align-items:center}
+.sculpt-hint{color:#6b5745;line-height:18px}
+.sculpt-count{color:#6b5745;line-height:18px}
+.sculpt-retry{position:absolute;padding:10px;background:#f7eddf;color:#664c36;border-radius:10px;top:45%;}
+.sculpt-content{padding:0 0 22px;justify-content:center}
+.sculpt-head{position:relative;width:100%;height:116px;flex-shrink:0;overflow:hidden;background:#deceb9}
+.sculpt-scene-photo{position:absolute;width:100%;height:116px;top:0;left:0;opacity:.83}
+.sculpt-head-scrim{position:absolute;width:100%;height:116px;top:0;left:0;background:linear-gradient(180deg,rgba(66,48,34,.67) 0%,rgba(98,75,52,.21) 48%,#deceb9 100%)}
+.sculpt-title{position:absolute;left:22px;top:17px;line-height:34px;font-weight:800;color:#fff8ee;letter-spacing:1px}
+.sculpt-board{max-height:440px;margin:0 0 4px}
+.sculpt-controls{padding:0 26px 0}
+.sculpt-label{line-height:24px}
+.sculpt-pct{line-height:30px}
+.sculpt-hint{line-height:22px}
+.sculpt-count{line-height:22px}
+
+.sculpt-content{padding:0 0 19px;justify-content:flex-start}
+.sculpt-head{height:116px}
+.sculpt-controls{width:86%;padding:0;align-self:center;margin-top:8px}
+.sculpt-status{align-items:center}
+.sculpt-track{margin:5px 0 2px}
+.sculpt-board{max-height:none;margin:0;flex:1 1 0}
+.sculpt-footer{margin-top:0;margin-bottom:8px}
+
+.sculpt-content{position:relative}
+.sculpt-workbench{position:absolute;top:0;left:0;width:100%;height:100%;opacity:.63}
+.sculpt-workbench-veil{position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(180deg,rgba(230,213,191,.77) 0%,rgba(230,213,191,.14) 23%,rgba(230,213,191,0) 48%,rgba(230,213,191,.14) 77%,rgba(222,206,185,.88) 100%)}
+.sculpt-controls,.sculpt-board,.sculpt-head{position:relative;z-index:1}
+.sculpt-board{max-height:440px}
+.sculpt-footer{margin-bottom:28px}
+
+.sculpt-caption{margin-top:8px;margin-bottom:2px}
+.sculpt-workbench-veil{background:linear-gradient(180deg,#deceb9 0px,#deceb9 116px,rgba(222,206,185,.08) 192px,rgba(230,213,191,0) 48%,rgba(230,213,191,.14) 77%,rgba(222,206,185,.88) 100%)}
+
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#5c5146;font-family:system-ui,"Microsoft YaHei","PingFang SC",sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}body{display:flex;justify-content:center}img{display:block;object-fit:cover;pointer-events:none}.sculpt-page{height:100dvh;max-width:520px}.sculpt-content{padding-bottom:19px}.sculpt-board{max-height:none}.sculpt-canvas{touch-action:none;cursor:grab}.sculpt-canvas:active{cursor:grabbing}.sculpt-head{height:116px}.sculpt-title{font-size:24px;top:17px}.web-note{position:absolute;z-index:2;left:22px;top:55px;color:#fff7e8;font-size:11px;font-weight:500;opacity:.86}.text-base{font-size:16px}.text-2xl{font-size:23px}.text-sm{font-size:13px}.text-xs{font-size:12px}</style></head><body><main class="sculpt-page"><section class="sculpt-content"><img class="sculpt-workbench" src="assets/workbench.jpg" alt=""><div class="sculpt-workbench-veil"></div><header class="sculpt-head"><img class="sculpt-scene-photo" src="assets/studio.jpg" alt=""><div class="sculpt-head-scrim"></div><div class="sculpt-title text-2xl">把它捏出来</div><div class="web-note">兴趣卡 · 网页试玩移植 · 9 种造型</div></header><div class="sculpt-controls"><div class="sculpt-status"><span id="status" class="sculpt-label text-base">正在成形</span><span id="pct" class="sculpt-pct text-2xl">0%</span></div><div class="sculpt-track"><div class="sculpt-fill" id="fill" style="width:0%"></div></div><div class="sculpt-caption"><span id="hint" class="sculpt-hint text-sm">按住揉捏，拖动塑形</span><span id="count" class="sculpt-count text-xs"></span></div></div><div class="sculpt-board"><canvas class="sculpt-canvas" id="sculpt-canvas" aria-label="触摸揉捏软泥"></canvas></div></section></main><script src="game.js" defer></script></body></html>
