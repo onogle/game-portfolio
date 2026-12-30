@@ -4,7 +4,7 @@ window.PORTFOLIO_PROJECTS = [
     id: 'esports', title: '电竞天赋测试', type: '竞技 · 能力测试', theme: '#142820',
     label: '竞技挑战', imgs: ['esports-reaction.png','esports-result.png'],
     description: '反应速度、精准度、点击手速三项挑战，实时计分并匹配电竞天赋称号。',
-    metric: '22 万', metricLabel: '抖音播放量', metricNote: '创作者自述',
+    metric: '22.6 万', metricLabel: '抖音播放量', metricNote: '抖音作品截图',
     tags: ['即时反馈','评分算法','社交传播'], note: '三关完整流程'
   },
   {
@@ -69,3 +69,5 @@ window.PORTFOLIO_PROJECTS = [
     tags: ['翻页动画','交互原型','阅读体验'], note: '网页原创原型', light: true
   }
 ];
+
+
